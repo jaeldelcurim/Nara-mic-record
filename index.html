@@ -3,96 +3,126 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Nota de Voz Segura</title>
+  <title>Nara Audio Studio HD</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       min-height: 100vh;
       min-height: 100dvh;
-      background: radial-gradient(circle at top, #1b1b2f 0%, #0d0d16 100%);
+      background: radial-gradient(circle at top, #1d1b31 0%, #0b0b12 100%);
       color: #f1f5f9;
       font-family: system-ui, -apple-system, sans-serif;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
-    .card {
+    .studio-card {
       width: 100%;
-      max-width: 390px;
-      background: rgba(24, 24, 38, 0.95);
+      max-width: 410px;
+      background: rgba(22, 22, 36, 0.96);
       border: 1px solid rgba(255, 121, 198, 0.35);
-      border-radius: 24px;
-      padding: 24px 20px;
+      border-radius: 26px;
+      padding: 22px 18px;
       text-align: center;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
     }
-    .badge {
-      display: inline-block;
-      font-size: 0.72rem;
-      padding: 4px 10px;
-      border-radius: 99px;
-      background: rgba(80, 250, 123, 0.14);
-      color: #50fa7b;
-      border: 1px solid rgba(80, 250, 123, 0.3);
-      margin-bottom: 12px;
-    }
-    h2 { margin: 0 0 6px; font-size: 1.15rem; color: #ff79c6; }
-    p.sub { margin: 0 0 16px; font-size: 0.82rem; color: #94a3b8; }
-    .limit-selector {
+    .top-badges {
       display: flex;
       justify-content: center;
-      gap: 8px;
-      margin-bottom: 18px;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
     }
-    .limit-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #cbd5e1;
-      padding: 6px 14px;
+    .badge {
+      font-size: 0.7rem;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(80, 250, 123, 0.13);
+      color: #50fa7b;
+      border: 1px solid rgba(80, 250, 123, 0.3);
+    }
+    .badge.hd {
+      background: rgba(139, 233, 253, 0.13);
+      color: #8be9fd;
+      border-color: rgba(139, 233, 253, 0.3);
+    }
+    h2 { margin: 0 0 4px; font-size: 1.15rem; color: #ff79c6; }
+    p.sub { margin: 0 0 14px; font-size: 0.8rem; color: #94a3b8; }
+
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .pill-group {
+      display: flex;
+      background: rgba(255, 255, 255, 0.05);
       border-radius: 12px;
-      font-size: 0.8rem;
+      padding: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .pill-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 0.75rem;
       cursor: pointer;
     }
-    .limit-btn.active {
-      background: rgba(255, 121, 198, 0.22);
-      border-color: #ff79c6;
+    .pill-btn.active {
+      background: rgba(255, 121, 198, 0.25);
       color: #fff;
       font-weight: 600;
     }
+
+    .wave-container {
+      background: rgba(10, 10, 18, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+    canvas#waveCanvas {
+      width: 100%;
+      height: 68px;
+      display: block;
+    }
     .timer {
-      font-size: 2.3rem;
+      font-size: 2rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 1px;
-      margin: 8px 0;
+      margin-top: 4px;
       color: #f8fafc;
     }
     .progress-wrap {
       width: 100%;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.1);
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
       border-radius: 99px;
       overflow: hidden;
-      margin-bottom: 22px;
+      margin-top: 8px;
     }
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #ff79c6, #bd93f9);
+      background: linear-gradient(90deg, #ff79c6, #8be9fd);
       transition: width 0.2s linear;
     }
+
     .mic-btn {
-      width: 78px;
-      height: 78px;
+      width: 76px;
+      height: 76px;
       border-radius: 50%;
       border: none;
       background: linear-gradient(135deg, #ff5599, #bd93f9);
       color: #fff;
-      font-size: 2rem;
+      font-size: 1.9rem;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(255, 85, 153, 0.45);
+      box-shadow: 0 8px 25px rgba(255, 85, 153, 0.45);
       transition: transform 0.15s ease;
     }
     .mic-btn.recording {
@@ -104,44 +134,55 @@
       70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
       100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
     }
+
     .preview-box {
       display: none;
-      margin-top: 18px;
+      margin-top: 16px;
       padding-top: 14px;
       border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
-    audio { width: 100%; height: 38px; margin-bottom: 14px; }
-    .actions {
-      display: flex;
-      gap: 10px;
-    }
+    audio { width: 100%; height: 38px; margin-bottom: 12px; }
+    .actions { display: flex; gap: 10px; }
     .btn {
       flex: 1;
       padding: 11px;
       border-radius: 14px;
       border: none;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
     }
     .btn-discard { background: rgba(255, 255, 255, 0.1); color: #e2e8f0; }
     .btn-send { background: #10b981; color: #052e16; }
-    .status { margin-top: 12px; font-size: 0.8rem; color: #8be9fd; min-height: 18px; }
+    .status { margin-top: 10px; font-size: 0.78rem; color: #8be9fd; min-height: 18px; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="badge">🔒 Solo memoria RAM • Sin guardar en teléfono</div>
-    <h2>Nota de Voz Privada</h2>
-    <p class="sub" id="hint">Toca el micrófono para empezar a grabar</p>
+  <div class="studio-card">
+    <div class="top-badges">
+      <span class="badge">🔒 Solo RAM • Cero archivos</span>
+      <span class="badge hd">🎙️ DSP Estudio 128 kbps</span>
+    </div>
+    <h2>Nara Audio Studio</h2>
+    <p class="sub" id="hint">Voz nítida con filtro anti-ruido y compresor</p>
 
-    <div class="limit-selector" id="limitSelector">
-      <button class="limit-btn active" onclick="setLimit(60, this)">Máx 1 min</button>
-      <button class="limit-btn" onclick="setLimit(120, this)">Máx 2 min</button>
+    <div class="controls-row">
+      <div class="pill-group" id="limitSelector">
+        <button class="pill-btn active" onclick="setLimit(60, this)">1 min</button>
+        <button class="pill-btn" onclick="setLimit(120, this)">2 min</button>
+      </div>
+      <div class="pill-group" id="profileSelector">
+        <button class="pill-btn active" onclick="setProfile('estudio', this)">Estudio</button>
+        <button class="pill-btn" onclick="setProfile('susurro', this)">Susurro+</button>
+        <button class="pill-btn" onclick="setProfile('radio', this)">Cálida</button>
+      </div>
     </div>
 
-    <div class="timer" id="timer">00:00</div>
-    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="wave-container">
+      <canvas id="waveCanvas" width="350" height="68"></canvas>
+      <div class="timer" id="timer">00:00</div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
 
     <button class="mic-btn" id="micBtn" onclick="toggleRecord()">🎙️</button>
 
@@ -149,7 +190,7 @@
       <audio id="audioPlayer" controls></audio>
       <div class="actions">
         <button class="btn btn-discard" onclick="descartarAudio()">🗑️ Borrar</button>
-        <button class="btn btn-send" id="btnSend" onclick="enviarAudio()">Enviar ➤</button>
+        <button class="btn btn-send" id="btnSend" onclick="enviarAudio()">Enviar HD ➤</button>
       </div>
     </div>
 
@@ -158,18 +199,29 @@
 
   <script>
     var maxSeconds = 60;
+    var voiceProfile = "estudio";
     var mediaRecorder = null;
     var audioChunks = [];
     var audioBlob = null;
     var audioMime = "audio/webm";
     var timerInterval = null;
+    var animFrameId = null;
     var secondsElapsed = 0;
     var streamRef = null;
+    var audioCtx = null;
 
     function setLimit(sec, el) {
       if (mediaRecorder && mediaRecorder.state === "recording") return;
       maxSeconds = sec;
-      var btns = document.querySelectorAll(".limit-btn");
+      var btns = document.querySelectorAll("#limitSelector .pill-btn");
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
+      el.classList.add("active");
+    }
+
+    function setProfile(prof, el) {
+      if (mediaRecorder && mediaRecorder.state === "recording") return;
+      voiceProfile = prof;
+      var btns = document.querySelectorAll("#profileSelector .pill-btn");
       for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
       el.classList.add("active");
     }
@@ -190,13 +242,73 @@
 
     function iniciarGrabacion() {
       descartarAudio(true);
-      document.getElementById("status").innerText = "Solicitando micrófono...";
+      document.getElementById("status").innerText = "Calibrando micrófono estudio...";
 
       navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        audio: {
+          channelCount: 1,
+          sampleRate: 48000,
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: false
+        }
       }).then(function(stream) {
         streamRef = stream;
         audioChunks = [];
+
+        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass({ sampleRate: 48000 });
+        var source = audioCtx.createMediaStreamSource(stream);
+
+        // 1. Filtro paso alto (elimina zumbido de aire/ventilador)
+        var highPass = audioCtx.createBiquadFilter();
+        highPass.type = "highpass";
+        highPass.frequency.value = 85;
+
+        // 2. Ecualización según perfil vocal
+        var eqPresence = audioCtx.createBiquadFilter();
+        eqPresence.type = "peaking";
+        if (voiceProfile === "susurro") {
+          eqPresence.frequency.value = 3400;
+          eqPresence.Q.value = 1.1;
+          eqPresence.gain.value = 5.5;
+        } else if (voiceProfile === "radio") {
+          eqPresence.frequency.value = 220;
+          eqPresence.Q.value = 0.9;
+          eqPresence.gain.value = 4.5;
+        } else {
+          eqPresence.frequency.value = 3000;
+          eqPresence.Q.value = 1.0;
+          eqPresence.gain.value = 3.0;
+        }
+
+        // 3. Compresor de estudio (nivela susurros y evita saturación)
+        var compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.value = voiceProfile === "susurro" ? -32 : -24;
+        compressor.knee.value = 18;
+        compressor.ratio.value = voiceProfile === "susurro" ? 6 : 4;
+        compressor.attack.value = 0.005;
+        compressor.release.value = 0.18;
+
+        // 4. Ganancia limpia final
+        var gainNode = audioCtx.createGain();
+        gainNode.gain.value = voiceProfile === "susurro" ? 2.1 : 1.45;
+
+        // 5. Analizador para onda visual en vivo
+        var analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+
+        // 6. Destino limpio para MediaRecorder
+        var dest = audioCtx.createMediaStreamDestination();
+
+        source.connect(highPass);
+        highPass.connect(eqPresence);
+        eqPresence.connect(compressor);
+        compressor.connect(gainNode);
+        gainNode.connect(analyser);
+        gainNode.connect(dest);
+
+        dibujarOndaEnVivo(analyser);
 
         var mimePreferido = "";
         if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
@@ -206,8 +318,8 @@
         }
 
         mediaRecorder = mimePreferido
-          ? new MediaRecorder(stream, { mimeType: mimePreferido, audioBitsPerSecond: 32000 })
-          : new MediaRecorder(stream);
+          ? new MediaRecorder(dest.stream, { mimeType: mimePreferido, audioBitsPerSecond: 128000 })
+          : new MediaRecorder(dest.stream, { audioBitsPerSecond: 128000 });
 
         audioMime = mediaRecorder.mimeType || "audio/webm";
 
@@ -221,9 +333,9 @@
           var player = document.getElementById("audioPlayer");
           player.src = tempUrl;
           document.getElementById("previewBox").style.display = "block";
-          document.getElementById("hint").innerText = "Escucha o envía tu nota de voz";
-          document.getElementById("status").innerText = "Lista (" + Math.round(audioBlob.size / 1024) + " KB en RAM)";
-          liberarMicrofono();
+          document.getElementById("hint").innerText = "Escucha tu audio HD o envíalo";
+          document.getElementById("status").innerText = "Listo (" + Math.round(audioBlob.size / 1024) + " KB • 128 kbps en RAM)";
+          liberarRecursos();
         };
 
         mediaRecorder.start(250);
@@ -232,8 +344,8 @@
         document.getElementById("progressBar").style.width = "0%";
         document.getElementById("micBtn").classList.add("recording");
         document.getElementById("micBtn").innerText = "⏹️";
-        document.getElementById("hint").innerText = "Grabando... toca para detener";
-        document.getElementById("status").innerText = "";
+        document.getElementById("hint").innerText = "Grabando en calidad estudio... toca para parar";
+        document.getElementById("status").innerText = "Perfil activo: " + voiceProfile.toUpperCase();
 
         timerInterval = setInterval(function() {
           secondsElapsed++;
@@ -245,12 +357,43 @@
           }
         }, 1000);
       }).catch(function(err) {
-        document.getElementById("status").innerText = "Permiso de micrófono denegado: " + err.message;
+        document.getElementById("status").innerText = "Error de micrófono: " + err.message;
       });
+    }
+
+    function dibujarOndaEnVivo(analyser) {
+      var canvas = document.getElementById("waveCanvas");
+      var ctx = canvas.getContext("2d");
+      var bufferLength = analyser.frequencyBinCount;
+      var dataArray = new Uint8Array(bufferLength);
+
+      function render() {
+        animFrameId = requestAnimationFrame(render);
+        analyser.getByteTimeDomainData(dataArray);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "#ff79c6";
+        ctx.beginPath();
+
+        var sliceWidth = canvas.width / bufferLength;
+        var x = 0;
+        for (var i = 0; i < bufferLength; i++) {
+          var v = dataArray[i] / 128.0;
+          var y = (v * canvas.height) / 2;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+          x += sliceWidth;
+        }
+        ctx.lineTo(canvas.width, canvas.height / 2);
+        ctx.stroke();
+      }
+      render();
     }
 
     function detenerGrabacion() {
       clearInterval(timerInterval);
+      if (animFrameId) cancelAnimationFrame(animFrameId);
       document.getElementById("micBtn").classList.remove("recording");
       document.getElementById("micBtn").innerText = "🎙️";
       if (mediaRecorder && mediaRecorder.state !== "inactive") {
@@ -258,10 +401,14 @@
       }
     }
 
-    function liberarMicrofono() {
+    function liberarRecursos() {
       if (streamRef) {
         streamRef.getTracks().forEach(function(t) { t.stop(); });
         streamRef = null;
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(function() {});
+        audioCtx = null;
       }
     }
 
@@ -273,11 +420,13 @@
         URL.revokeObjectURL(player.src);
         player.removeAttribute("src");
       }
+      var canvas = document.getElementById("waveCanvas");
+      canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
       document.getElementById("previewBox").style.display = "none";
       document.getElementById("timer").innerText = "00:00";
       document.getElementById("progressBar").style.width = "0%";
       if (!silencioso) {
-        document.getElementById("hint").innerText = "Toca el micrófono para empezar a grabar";
+        document.getElementById("hint").innerText = "Voz nítida con filtro anti-ruido y compresor";
         document.getElementById("status").innerText = "Audio borrado de memoria";
       }
     }
@@ -287,13 +436,13 @@
       var btn = document.getElementById("btnSend");
       btn.disabled = true;
       btn.innerText = "Enviando...";
-      document.getElementById("status").innerText = "Transfiriendo al chat...";
+      document.getElementById("status").innerText = "Subiendo audio HD al chat...";
 
       var reader = new FileReader();
       reader.onloadend = function() {
         var base64Data = reader.result;
         var ext = audioMime.indexOf("mp4") !== -1 ? "m4a" : "webm";
-        var nombre = "Voz_" + Date.now() + "." + ext;
+        var nombre = "VozHD_" + Date.now() + "." + ext;
 
         if (window.opener) {
           window.opener.postMessage({
@@ -307,16 +456,16 @@
           document.getElementById("status").innerText = "✅ Enviado. Cerrando...";
           setTimeout(function() { window.close(); }, 600);
         } else {
-          document.getElementById("status").innerText = "Abre esta grabadora desde el botón micrófono del chat.";
+          document.getElementById("status").innerText = "Abre este estudio desde el botón micrófono del chat.";
           btn.disabled = false;
-          btn.innerText = "Enviar ➤";
+          btn.innerText = "Enviar HD ➤";
         }
       };
       reader.readAsDataURL(audioBlob);
     }
 
     window.addEventListener("beforeunload", function() {
-      liberarMicrofono();
+      liberarRecursos();
       descartarAudio(true);
     });
   </script>
