@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Nara Audio Studio HD</title>
+  <title>Nara Audio Studio</title>
+  <script src="https://cdn.jsdelivr.net/npm/recordrtc@5.6.2/RecordRTC.min.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -20,11 +21,11 @@
     }
     .studio-card {
       width: 100%;
-      max-width: 410px;
+      max-width: 420px;
       background: rgba(22, 22, 36, 0.96);
       border: 1px solid rgba(255, 121, 198, 0.35);
       border-radius: 26px;
-      padding: 22px 18px;
+      padding: 20px 18px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
     }
@@ -43,7 +44,7 @@
       color: #50fa7b;
       border: 1px solid rgba(80, 250, 123, 0.3);
     }
-    .badge.hd {
+    .badge.engine {
       background: rgba(139, 233, 253, 0.13);
       color: #8be9fd;
       border-color: rgba(139, 233, 253, 0.3);
@@ -51,14 +52,13 @@
     h2 { margin: 0 0 4px; font-size: 1.15rem; color: #ff79c6; }
     p.sub { margin: 0 0 14px; font-size: 0.8rem; color: #94a3b8; }
 
-    .controls-row {
+    .limit-row {
       display: flex;
-      justify-content: space-between;
-      gap: 8px;
+      justify-content: center;
       margin-bottom: 14px;
     }
     .pill-group {
-      display: flex;
+      display: inline-flex;
       background: rgba(255, 255, 255, 0.05);
       border-radius: 12px;
       padding: 3px;
@@ -68,9 +68,9 @@
       background: transparent;
       border: none;
       color: #94a3b8;
-      padding: 6px 10px;
+      padding: 6px 14px;
       border-radius: 9px;
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       cursor: pointer;
     }
     .pill-btn.active {
@@ -80,19 +80,19 @@
     }
 
     .wave-container {
-      background: rgba(10, 10, 18, 0.7);
+      background: rgba(10, 10, 18, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 16px;
-      padding: 10px;
-      margin-bottom: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
     }
     canvas#waveCanvas {
       width: 100%;
-      height: 68px;
+      height: 58px;
       display: block;
     }
     .timer {
-      font-size: 2rem;
+      font-size: 2.1rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       margin-top: 4px;
@@ -141,6 +141,37 @@
       padding-top: 14px;
       border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
+    .fx-label {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      display: block;
+      font-weight: 600;
+    }
+    .fx-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .fx-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      padding: 8px 4px;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .fx-btn.active {
+      background: linear-gradient(135deg, rgba(255, 121, 198, 0.28), rgba(189, 147, 249, 0.28));
+      border-color: #ff79c6;
+      color: #fff;
+      font-weight: 700;
+      transform: scale(1.03);
+    }
+
     audio { width: 100%; height: 38px; margin-bottom: 12px; }
     .actions { display: flex; gap: 10px; }
     .btn {
@@ -160,26 +191,21 @@
 <body>
   <div class="studio-card">
     <div class="top-badges">
-      <span class="badge">🔒 Solo RAM • Cero archivos</span>
-      <span class="badge hd">🎙️ DSP Estudio 128 kbps</span>
+      <span class="badge">🔒 Solo RAM • Cero rastros</span>
+      <span class="badge engine">🎙️ RecordRTC + Efectos</span>
     </div>
     <h2>Nara Audio Studio</h2>
-    <p class="sub" id="hint">Voz nítida con filtro anti-ruido y compresor</p>
+    <p class="sub" id="hint">Graba sin cortes y juega con efectos de voz</p>
 
-    <div class="controls-row">
+    <div class="limit-row">
       <div class="pill-group" id="limitSelector">
-        <button class="pill-btn active" onclick="setLimit(60, this)">1 min</button>
-        <button class="pill-btn" onclick="setLimit(120, this)">2 min</button>
-      </div>
-      <div class="pill-group" id="profileSelector">
-        <button class="pill-btn active" onclick="setProfile('estudio', this)">Estudio</button>
-        <button class="pill-btn" onclick="setProfile('susurro', this)">Susurro+</button>
-        <button class="pill-btn" onclick="setProfile('radio', this)">Cálida</button>
+        <button class="pill-btn active" onclick="setLimit(60, this)">Máx 1 min</button>
+        <button class="pill-btn" onclick="setLimit(120, this)">Máx 2 min</button>
       </div>
     </div>
 
     <div class="wave-container">
-      <canvas id="waveCanvas" width="350" height="68"></canvas>
+      <canvas id="waveCanvas" width="360" height="58"></canvas>
       <div class="timer" id="timer">00:00</div>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
     </div>
@@ -187,10 +213,21 @@
     <button class="mic-btn" id="micBtn" onclick="toggleRecord()">🎙️</button>
 
     <div class="preview-box" id="previewBox">
+      <span class="fx-label">🎭 Elige un efecto para escuchar antes de enviar:</span>
+      <div class="fx-grid" id="fxGrid">
+        <button class="fx-btn active" onclick="aplicarEfecto('normal', this)">🎙️ Normal</button>
+        <button class="fx-btn" onclick="aplicarEfecto('ardilla', this)">🐿️ Ardillita</button>
+        <button class="fx-btn" onclick="aplicarEfecto('gigante', this)">👹 Gigante</button>
+        <button class="fx-btn" onclick="aplicarEfecto('robot', this)">🤖 Robot</button>
+        <button class="fx-btn" onclick="aplicarEfecto('radio', this)">📻 Radio</button>
+        <button class="fx-btn" onclick="aplicarEfecto('eco', this)">🌌 Eco</button>
+      </div>
+
       <audio id="audioPlayer" controls></audio>
+
       <div class="actions">
         <button class="btn btn-discard" onclick="descartarAudio()">🗑️ Borrar</button>
-        <button class="btn btn-send" id="btnSend" onclick="enviarAudio()">Enviar HD ➤</button>
+        <button class="btn btn-send" id="btnSend" onclick="enviarAudio()">Enviar ➤</button>
       </div>
     </div>
 
@@ -199,29 +236,21 @@
 
   <script>
     var maxSeconds = 60;
-    var voiceProfile = "estudio";
-    var mediaRecorder = null;
-    var audioChunks = [];
-    var audioBlob = null;
-    var audioMime = "audio/webm";
+    var isRecording = false;
+    var recorder = null;
+    var streamRef = null;
+    var rawAudioBuffer = null;
+    var processedWavBlob = null;
+    var currentEffect = "normal";
     var timerInterval = null;
     var animFrameId = null;
+    var waveCtx = null;
     var secondsElapsed = 0;
-    var streamRef = null;
-    var audioCtx = null;
 
     function setLimit(sec, el) {
-      if (mediaRecorder && mediaRecorder.state === "recording") return;
+      if (isRecording) return;
       maxSeconds = sec;
       var btns = document.querySelectorAll("#limitSelector .pill-btn");
-      for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
-      el.classList.add("active");
-    }
-
-    function setProfile(prof, el) {
-      if (mediaRecorder && mediaRecorder.state === "recording") return;
-      voiceProfile = prof;
-      var btns = document.querySelectorAll("#profileSelector .pill-btn");
       for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
       el.classList.add("active");
     }
@@ -233,7 +262,7 @@
     }
 
     function toggleRecord() {
-      if (mediaRecorder && mediaRecorder.state === "recording") {
+      if (isRecording) {
         detenerGrabacion();
       } else {
         iniciarGrabacion();
@@ -242,110 +271,46 @@
 
     function iniciarGrabacion() {
       descartarAudio(true);
-      document.getElementById("status").innerText = "Calibrando micrófono estudio...";
+      document.getElementById("status").innerText = "Abriendo micrófono...";
 
       navigator.mediaDevices.getUserMedia({
         audio: {
-          channelCount: 1,
-          sampleRate: 48000,
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: false
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: true
         }
       }).then(function(stream) {
         streamRef = stream;
-        audioChunks = [];
 
-        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContextClass({ sampleRate: 48000 });
-        var source = audioCtx.createMediaStreamSource(stream);
+        // Visualizador independiente (solo lectura, no toca el stream de grabación)
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          waveCtx = new AudioCtx();
+          var src = waveCtx.createMediaStreamSource(stream);
+          var analyser = waveCtx.createAnalyser();
+          analyser.fftSize = 256;
+          src.connect(analyser);
+          dibujarOnda(analyser);
+        } catch (e) {}
 
-        // 1. Filtro paso alto (elimina zumbido de aire/ventilador)
-        var highPass = audioCtx.createBiquadFilter();
-        highPass.type = "highpass";
-        highPass.frequency.value = 85;
+        recorder = new RecordRTC(stream, {
+          type: "audio",
+          mimeType: "audio/wav",
+          recorderType: RecordRTC.StereoAudioRecorder,
+          numberOfAudioChannels: 1,
+          desiredSampRate: 22050
+        });
 
-        // 2. Ecualización según perfil vocal
-        var eqPresence = audioCtx.createBiquadFilter();
-        eqPresence.type = "peaking";
-        if (voiceProfile === "susurro") {
-          eqPresence.frequency.value = 3400;
-          eqPresence.Q.value = 1.1;
-          eqPresence.gain.value = 5.5;
-        } else if (voiceProfile === "radio") {
-          eqPresence.frequency.value = 220;
-          eqPresence.Q.value = 0.9;
-          eqPresence.gain.value = 4.5;
-        } else {
-          eqPresence.frequency.value = 3000;
-          eqPresence.Q.value = 1.0;
-          eqPresence.gain.value = 3.0;
-        }
-
-        // 3. Compresor de estudio (nivela susurros y evita saturación)
-        var compressor = audioCtx.createDynamicsCompressor();
-        compressor.threshold.value = voiceProfile === "susurro" ? -32 : -24;
-        compressor.knee.value = 18;
-        compressor.ratio.value = voiceProfile === "susurro" ? 6 : 4;
-        compressor.attack.value = 0.005;
-        compressor.release.value = 0.18;
-
-        // 4. Ganancia limpia final
-        var gainNode = audioCtx.createGain();
-        gainNode.gain.value = voiceProfile === "susurro" ? 2.1 : 1.45;
-
-        // 5. Analizador para onda visual en vivo
-        var analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 256;
-
-        // 6. Destino limpio para MediaRecorder
-        var dest = audioCtx.createMediaStreamDestination();
-
-        source.connect(highPass);
-        highPass.connect(eqPresence);
-        eqPresence.connect(compressor);
-        compressor.connect(gainNode);
-        gainNode.connect(analyser);
-        gainNode.connect(dest);
-
-        dibujarOndaEnVivo(analyser);
-
-        var mimePreferido = "";
-        if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
-          mimePreferido = "audio/webm;codecs=opus";
-        } else if (MediaRecorder.isTypeSupported("audio/mp4")) {
-          mimePreferido = "audio/mp4";
-        }
-
-        mediaRecorder = mimePreferido
-          ? new MediaRecorder(dest.stream, { mimeType: mimePreferido, audioBitsPerSecond: 128000 })
-          : new MediaRecorder(dest.stream, { audioBitsPerSecond: 128000 });
-
-        audioMime = mediaRecorder.mimeType || "audio/webm";
-
-        mediaRecorder.ondataavailable = function(e) {
-          if (e.data && e.data.size > 0) audioChunks.push(e.data);
-        };
-
-        mediaRecorder.onstop = function() {
-          audioBlob = new Blob(audioChunks, { type: audioMime });
-          var tempUrl = URL.createObjectURL(audioBlob);
-          var player = document.getElementById("audioPlayer");
-          player.src = tempUrl;
-          document.getElementById("previewBox").style.display = "block";
-          document.getElementById("hint").innerText = "Escucha tu audio HD o envíalo";
-          document.getElementById("status").innerText = "Listo (" + Math.round(audioBlob.size / 1024) + " KB • 128 kbps en RAM)";
-          liberarRecursos();
-        };
-
-        mediaRecorder.start(250);
+        recorder.startRecording();
+        isRecording = true;
         secondsElapsed = 0;
+
         document.getElementById("timer").innerText = "00:00";
         document.getElementById("progressBar").style.width = "0%";
         document.getElementById("micBtn").classList.add("recording");
         document.getElementById("micBtn").innerText = "⏹️";
-        document.getElementById("hint").innerText = "Grabando en calidad estudio... toca para parar";
-        document.getElementById("status").innerText = "Perfil activo: " + voiceProfile.toUpperCase();
+        document.getElementById("hint").innerText = "Grabando voz limpia... toca para parar";
+        document.getElementById("status").innerText = "Captura directa activa";
 
         timerInterval = setInterval(function() {
           secondsElapsed++;
@@ -357,11 +322,11 @@
           }
         }, 1000);
       }).catch(function(err) {
-        document.getElementById("status").innerText = "Error de micrófono: " + err.message;
+        document.getElementById("status").innerText = "No se pudo acceder al micrófono: " + err.message;
       });
     }
 
-    function dibujarOndaEnVivo(analyser) {
+    function dibujarOnda(analyser) {
       var canvas = document.getElementById("waveCanvas");
       var ctx = canvas.getContext("2d");
       var bufferLength = analyser.frequencyBinCount;
@@ -370,7 +335,6 @@
       function render() {
         animFrameId = requestAnimationFrame(render);
         analyser.getByteTimeDomainData(dataArray);
-
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.lineWidth = 2.5;
         ctx.strokeStyle = "#ff79c6";
@@ -392,29 +356,188 @@
     }
 
     function detenerGrabacion() {
+      if (!isRecording) return;
+      isRecording = false;
       clearInterval(timerInterval);
       if (animFrameId) cancelAnimationFrame(animFrameId);
+
       document.getElementById("micBtn").classList.remove("recording");
       document.getElementById("micBtn").innerText = "🎙️";
-      if (mediaRecorder && mediaRecorder.state !== "inactive") {
-        mediaRecorder.stop();
-      }
+      document.getElementById("status").innerText = "Procesando audio en RAM...";
+
+      recorder.stopRecording(function() {
+        var rawBlob = recorder.getBlob();
+        liberarMicrofono();
+
+        rawBlob.arrayBuffer().then(function(arrayBuf) {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          var tempCtx = new AudioCtx();
+          return tempCtx.decodeAudioData(arrayBuf).then(function(decoded) {
+            tempCtx.close().catch(function() {});
+            rawAudioBuffer = decoded;
+            document.getElementById("previewBox").style.display = "block";
+            document.getElementById("hint").innerText = "¡Prueba los efectos y dale Play!";
+            var defaultBtn = document.querySelector("#fxGrid .fx-btn");
+            aplicarEfecto("normal", defaultBtn);
+          });
+        }).catch(function(err) {
+          document.getElementById("status").innerText = "Error decodificando: " + err.message;
+        });
+      });
     }
 
-    function liberarRecursos() {
+    function liberarMicrofono() {
       if (streamRef) {
         streamRef.getTracks().forEach(function(t) { t.stop(); });
         streamRef = null;
       }
-      if (audioCtx) {
-        audioCtx.close().catch(function() {});
-        audioCtx = null;
+      if (waveCtx) {
+        waveCtx.close().catch(function() {});
+        waveCtx = null;
       }
     }
 
+    function aplicarEfecto(efecto, btnEl) {
+      if (!rawAudioBuffer) return;
+      currentEffect = efecto;
+
+      if (btnEl) {
+        var btns = document.querySelectorAll("#fxGrid .fx-btn");
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
+        btnEl.classList.add("active");
+      }
+
+      document.getElementById("status").innerText = "Aplicando efecto '" + efecto + "'...";
+
+      var rate = 1.0;
+      if (efecto === "ardilla") rate = 1.48;
+      if (efecto === "gigante") rate = 0.72;
+
+      var targetSampleRate = 22050;
+      var extraTail = (efecto === "eco") ? 0.6 : 0.05;
+      var newDuration = (rawAudioBuffer.duration / rate) + extraTail;
+      var frameCount = Math.ceil(newDuration * targetSampleRate);
+
+      var OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      var offlineCtx = new OfflineCtx(1, frameCount, targetSampleRate);
+
+      var source = offlineCtx.createBufferSource();
+      source.buffer = rawAudioBuffer;
+      source.playbackRate.value = rate;
+
+      var masterGain = offlineCtx.createGain();
+      masterGain.gain.value = 1.25;
+
+      if (efecto === "robot") {
+        // Modulación en anillo metálica (55 Hz)
+        var osc = offlineCtx.createOscillator();
+        osc.type = "sawtooth";
+        osc.frequency.value = 55;
+
+        var ringGain = offlineCtx.createGain();
+        ringGain.gain.value = 0.0;
+
+        osc.connect(ringGain.gain);
+        source.connect(ringGain);
+        ringGain.connect(masterGain);
+        osc.start(0);
+      } else if (efecto === "radio") {
+        var hp = offlineCtx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 550;
+
+        var lp = offlineCtx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 2400;
+
+        var shaper = offlineCtx.createWaveShaper();
+        shaper.curve = crearCurvaDistorsion(25);
+
+        source.connect(hp);
+        hp.connect(lp);
+        lp.connect(shaper);
+        shaper.connect(masterGain);
+      } else if (efecto === "eco") {
+        var delay = offlineCtx.createDelay();
+        delay.delayTime.value = 0.24;
+
+        var feedback = offlineCtx.createGain();
+        feedback.gain.value = 0.42;
+
+        source.connect(masterGain);
+        source.connect(delay);
+        delay.connect(feedback);
+        feedback.connect(delay);
+        delay.connect(masterGain);
+      } else {
+        source.connect(masterGain);
+      }
+
+      masterGain.connect(offlineCtx.destination);
+      source.start(0);
+
+      offlineCtx.startRendering().then(function(renderedBuffer) {
+        processedWavBlob = audioBufferToWavBlob(renderedBuffer);
+        var player = document.getElementById("audioPlayer");
+        if (player.src) URL.revokeObjectURL(player.src);
+        player.src = URL.createObjectURL(processedWavBlob);
+        player.play().catch(function() {});
+
+        var kb = Math.round(processedWavBlob.size / 1024);
+        document.getElementById("status").innerText = "Efecto listo (" + kb + " KB en RAM)";
+      });
+    }
+
+    function crearCurvaDistorsion(amount) {
+      var n = 44100;
+      var curve = new Float32Array(n);
+      var deg = Math.PI / 180;
+      for (var i = 0; i < n; ++i) {
+        var x = (i * 2) / n - 1;
+        curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
+      }
+      return curve;
+    }
+
+    function audioBufferToWavBlob(buffer) {
+      var numOfChan = 1;
+      var length = buffer.length * numOfChan * 2 + 44;
+      var out = new ArrayBuffer(length);
+      var view = new DataView(out);
+      var sampleRate = buffer.sampleRate;
+      var channelData = buffer.getChannelData(0);
+      var pos = 0;
+
+      function setUint16(data) { view.setUint16(pos, data, true); pos += 2; }
+      function setUint32(data) { view.setUint32(pos, data, true); pos += 4; }
+
+      setUint32(0x46464952); // "RIFF"
+      setUint32(length - 8);
+      setUint32(0x45564157); // "WAVE"
+      setUint32(0x20746d66); // "fmt "
+      setUint32(16);
+      setUint16(1); // PCM
+      setUint16(numOfChan);
+      setUint32(sampleRate);
+      setUint32(sampleRate * 2 * numOfChan);
+      setUint16(numOfChan * 2);
+      setUint16(16);
+      setUint32(0x61746164); // "data"
+      setUint32(length - pos - 4);
+
+      for (var i = 0; i < channelData.length; i++) {
+        var sample = Math.max(-1, Math.min(1, channelData[i]));
+        sample = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+        view.setInt16(pos, sample, true);
+        pos += 2;
+      }
+
+      return new Blob([out], { type: "audio/wav" });
+    }
+
     function descartarAudio(silencioso) {
-      audioBlob = null;
-      audioChunks = [];
+      rawAudioBuffer = null;
+      processedWavBlob = null;
       var player = document.getElementById("audioPlayer");
       if (player.src) {
         URL.revokeObjectURL(player.src);
@@ -426,29 +549,28 @@
       document.getElementById("timer").innerText = "00:00";
       document.getElementById("progressBar").style.width = "0%";
       if (!silencioso) {
-        document.getElementById("hint").innerText = "Voz nítida con filtro anti-ruido y compresor";
+        document.getElementById("hint").innerText = "Graba sin cortes y juega con efectos de voz";
         document.getElementById("status").innerText = "Audio borrado de memoria";
       }
     }
 
     function enviarAudio() {
-      if (!audioBlob) return;
+      if (!processedWavBlob) return;
       var btn = document.getElementById("btnSend");
       btn.disabled = true;
       btn.innerText = "Enviando...";
-      document.getElementById("status").innerText = "Subiendo audio HD al chat...";
+      document.getElementById("status").innerText = "Enviando al chat...";
 
       var reader = new FileReader();
       reader.onloadend = function() {
         var base64Data = reader.result;
-        var ext = audioMime.indexOf("mp4") !== -1 ? "m4a" : "webm";
-        var nombre = "VozHD_" + Date.now() + "." + ext;
+        var nombre = "Voz_" + currentEffect + "_" + Date.now() + ".wav";
 
         if (window.opener) {
           window.opener.postMessage({
             tipo: "NARA_AUDIO_GRABADO",
             base64Data: base64Data,
-            mimeType: audioMime,
+            mimeType: "audio/wav",
             nombreArchivo: nombre,
             duracion: secondsElapsed
           }, "*");
@@ -456,16 +578,16 @@
           document.getElementById("status").innerText = "✅ Enviado. Cerrando...";
           setTimeout(function() { window.close(); }, 600);
         } else {
-          document.getElementById("status").innerText = "Abre este estudio desde el botón micrófono del chat.";
+          document.getElementById("status").innerText = "Abre esta grabadora desde el botón micrófono del chat.";
           btn.disabled = false;
-          btn.innerText = "Enviar HD ➤";
+          btn.innerText = "Enviar ➤";
         }
       };
-      reader.readAsDataURL(audioBlob);
+      reader.readAsDataURL(processedWavBlob);
     }
 
     window.addEventListener("beforeunload", function() {
-      liberarRecursos();
+      liberarMicrofono();
       descartarAudio(true);
     });
   </script>
